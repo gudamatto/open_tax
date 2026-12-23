@@ -38,7 +38,7 @@
 # MAGIC create or replace table tax.silver.sped_efd 
 # MAGIC as
 # MAGIC select rowtype
-# MAGIC ,case when (size(label_array) == size(values_array)) then to_json(map_from_arrays(label_array, values_array)) else null end as json
+# MAGIC ,case when (size(label_array) = size(values_array)) then to_json(map_from_arrays(label_array, values_array)) else null end as json
 # MAGIC ,filename, dat_process, time_process
 # MAGIC , values_array, label_array, value
 # MAGIC --,size(label_array) as s_lab, size(values_array) as s_val

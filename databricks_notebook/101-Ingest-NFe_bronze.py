@@ -48,11 +48,26 @@
 # COMMAND ----------
 
 # DBTITLE 1,ATRIBUIÇÃO DOS PARÂMETROS
-rootpath = "/tmp/tax/landing/nfe_xml/"
-inputPath = "dbfs:/Volumes/tax/landing/nfe_xml/"
-schemaPath =     rootpath + "schema/nfe_xml_schema.json"
-checkPointPath = rootpath + "_checkpoints/"
-delta_table = "tax.bronze.nfe_xml"
+# Keep Auto Loader state in durable Unity Catalog Volume storage, never in /tmp.
+dbutils.widgets.text("input_path", "/Volumes/tax/landing/nfe_xml/", "Landing volume path")
+dbutils.widgets.text(
+    "control_path",
+    "/Volumes/tax/landing/nfe_xml/_control",
+    "Persistent schema/checkpoint path",
+)
+dbutils.widgets.text("target_table", "tax.bronze.nfe_xml", "Delta target table")
+
+inputPath = dbutils.widgets.get("input_path").strip()
+rootpath = dbutils.widgets.get("control_path").strip().rstrip("/")
+delta_table = dbutils.widgets.get("target_table").strip()
+
+if not inputPath or not rootpath or not delta_table:
+    raise ValueError("input_path, control_path e target_table são obrigatórios")
+if rootpath.startswith("/tmp") or rootpath.startswith("dbfs:/tmp"):
+    raise ValueError("Auto Loader schema/checkpoint precisam de armazenamento persistente")
+
+schemaPath = f"{rootpath}/schema"
+checkPointPath = f"{rootpath}/_checkpoints/nfe_xml"
 
 
 # COMMAND ----------
@@ -61,7 +76,9 @@ delta_table = "tax.bronze.nfe_xml"
 # Delete the existing checkpoint directory
 # dbutils.fs.rm(checkPointPath, True)
 
-# Create a new checkpoint directory
+# Create durable control directories. Do not delete/recreate an existing checkpoint:
+# doing so can cause already processed files to be ingested again.
+dbutils.fs.mkdirs(schemaPath)
 dbutils.fs.mkdirs(checkPointPath)
 
 # COMMAND ----------
