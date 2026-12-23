@@ -32,7 +32,8 @@
 # MAGIC // inicializacao de variaveis (constantes)
 # MAGIC // localizacao dos arquivos de entrada e saida
 # MAGIC var github = "https://raw.githubusercontent.com/Databricks-BR/tax_lakehouse/main/datasets/"
-# MAGIC var working_dir = "dbfs:/user/luis_assuncao/tax_lakehouse/"
+# MAGIC dbutils.widgets.text("working_dir", "dbfs:/tmp/tax_lakehouse/")
+# MAGIC var working_dir = dbutils.widgets.get("working_dir").stripSuffix("/") + "/"
 # MAGIC var tmpPath = "/tmp/tax_lakehouse/"
 # MAGIC var tmpFileXML = tmpPath + "nfe.xml"
 # MAGIC var dbfsFileXML = working_dir + "nfe.xml"
@@ -71,8 +72,8 @@
 #dbutils.fs.ls("file:/tmp/tax_lakehouse/")                 # Lista os arquivos do diretorio Temporario
 # dbutils.fs.head("file:/tmp/tax_lakehouse/nfe.xml")       # leitura do conteudo inicial do arquivo
 
-dbutils.fs.ls(f"dbfs:/user/luis_assuncao/tax_lakehouse/") # Lista os arquivos do Databricks File System
-# dbutils.fs.head("dbfs:/user/luis_assuncao/tax_lakehouse/nfe.xml")
+dbutils.fs.ls(dbutils.widgets.get("working_dir").rstrip("/") + "/") # Lista os arquivos do Databricks File System
+# dbutils.fs.head(dbutils.widgets.get("working_dir").rstrip("/") + "/nfe.xml")
 
 # COMMAND ----------
 
