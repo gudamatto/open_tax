@@ -136,7 +136,7 @@
 # MAGIC     ,emit.xFant as emit_nome_fantasia
 # MAGIC     ,emit.enderEmit.xLgr as emit_end_logradouro
 # MAGIC     ,emit.enderEmit.nro as emit_end_nro
-# MAGIC     ,get_json_object(to_json(emit.enderEmit), '$.xCpl') as emit_end_complemento,
+# MAGIC     ,get_json_object(to_json(emit.enderEmit), '$.xCpl') as emit_end_complemento
 # MAGIC     ,emit.enderEmit.xBairro as emit_end_bairro
 # MAGIC     ,emit.enderEmit.cMun as emit_end_cod_municipio
 # MAGIC     ,emit.enderEmit.xMun as emit_end_municipio
